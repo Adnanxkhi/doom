@@ -110,13 +110,15 @@
     const kick = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
     gridStart = () => { ox = gv.clientWidth / 2 - GX * 1.5; oy = 60; kick(); setTimeout(kick, 50); };
     gv.addEventListener('pointerdown', e => {
-      drag = { x: e.clientX, y: e.clientY, ox, oy, t: performance.now() }; moved = 0; vx = vy = 0;
-      gv.setPointerCapture(e.pointerId); gv.classList.add('dragging'); kick();
+      if (e.button !== 0) return;
+      drag = { x: e.clientX, y: e.clientY, ox, oy, id: e.pointerId, cap: false }; moved = 0; vx = vy = 0; kick();
     });
     gv.addEventListener('pointermove', e => {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       moved = Math.max(moved, Math.hypot(dx, dy));
+      if (moved > 6 && !drag.cap) { drag.cap = true; try { gv.setPointerCapture(drag.id); } catch (_) {} gv.classList.add('dragging'); }
+      if (!drag.cap) return;
       const nx = drag.ox + dx, ny = drag.oy + dy;
       vx = nx - ox; vy = ny - oy; ox = nx; oy = ny;
     });

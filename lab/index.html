@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab — Doom</title>
+<meta name="claude:search" content="The Lab on doom.cool: a full-screen playground of interactive experiments by Adnan Khan. Grow a garden of contour-line flowers, make type from a swarm of points or lines, turn your camera into ASCII, draw in symmetry and see sound as rings, then export what you make.">
+<meta name="description" content="The Lab on doom.cool: a full-screen playground of interactive experiments by Adnan Khan. Grow a garden of contour-line flowers, make type from a swarm of points or lines, turn your camera into ASCII, draw in symmetry and see sound as rings, then export what you make.">
+<link rel="canonical" href="https://doom.cool/lab/">
+<meta name="theme-color" content="#0D0D0F">
+<link rel="icon" href="../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="../favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doom">
+<meta property="og:title" content="Lab — Doom">
+<meta property="og:description" content="The Lab on doom.cool: a full-screen playground of interactive experiments by Adnan Khan. Grow a garden of contour-line flowers, make type from a swarm of points or lines, turn your camera into ASCII, draw in symmetry and see sound as rings, then export what you make.">
+<meta property="og:url" content="https://doom.cool/lab/">
+<meta property="og:image" content="https://doom.cool/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/pages.css">
+</head>
+<body class="labp">
+<header class="top"><div class="wrap">
+<a class="m" href="../index.html">Doom / Adnan Khan</a>
+<nav class="glass m" aria-label="Main" data-glide><a href="../index.html#work">Work</a><a href="../lab/index.html" class=on aria-current=page>Lab</a><a href="../about.html">About</a></nav>
+<a class="m cta glass" href="mailto:ak1104196@hotmail.com">Get in touch <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="lab">
+<h1 class="sr">Lab</h1>
+<div id="stage" role="img" aria-label="Experiment"></div>
+<button class="pill glass m" id="choose" type="button" aria-expanded="false" aria-controls="menu">∴ Choose experiment</button>
+<ol class="sheet glass-panel" id="menu" hidden><li><a href="#echo" data-id="echo"><span class="m n">12</span><span class="t">Echo</span><span class="m yr">2026</span></a></li><li><a href="#ribbon" data-id="ribbon"><span class="m n">11</span><span class="t">Ribbon</span><span class="m yr">2026</span></a></li><li><a href="#drift" data-id="drift"><span class="m n">10</span><span class="t">Drift</span><span class="m yr">2026</span></a></li><li><a href="#orbit" data-id="orbit"><span class="m n">09</span><span class="t">Orbit</span><span class="m yr">2026</span></a></li><li><a href="#sound" data-id="sound"><span class="m n">08</span><span class="t">Sound</span><span class="m yr">2026</span></a></li><li><a href="#mirror" data-id="mirror"><span class="m n">07</span><span class="t">Mirror</span><span class="m yr">2026</span></a></li><li><a href="#burst" data-id="burst"><span class="m n">06</span><span class="t">Burst</span><span class="m yr">2026</span></a></li><li><a href="#field" data-id="field"><span class="m n">05</span><span class="t">Field</span><span class="m yr">2026</span></a></li><li><a href="#line-type" data-id="line-type"><span class="m n">04</span><span class="t">Line Type</span><span class="m yr">2026</span></a></li><li><a href="#ascii" data-id="ascii"><span class="m n">03</span><span class="t">ASCII Cam</span><span class="m yr">2026</span></a></li><li><a href="#gather" data-id="gather"><span class="m n">02</span><span class="t">Gather</span><span class="m yr">2026</span></a></li><li><a href="#bloom" data-id="bloom"><span class="m n">01</span><span class="t">Bloom</span><span class="m yr">2026</span></a></li></ol>
+<button class="pill glass m" id="infoBtn" type="button" aria-expanded="false" aria-controls="info">↓ <span class="nm"></span> · Info</button>
+<aside class="sheet" id="info" hidden><h2></h2><p class="i1"></p><p class="i2"></p></aside>
+<button class="pill glass m" id="panelBtn" type="button" aria-expanded="false" aria-controls="panel">↑ Control panel</button>
+<section class="sheet" id="panel" aria-label="Controls" hidden></section>
+<button class="pill glass m" id="exportBtn" type="button">Export PNG</button>
+</main>
+<script id="labdata" type="application/json">[{"id": "bloom", "num": "01", "title": "Bloom", "year": "2026", "line": "A garden of contour lines that grows and dissolves.", "info": "Flowers that are never drawn, only their contour lines, rendered as a dithered bitmap and lit like the rest of the site. They bloom, drift and dissolve, and the garden never repeats.", "how": "Move through the garden to push the lines aside. Change the flowers, petals, contour lines, gamma and pixel size, or grow a new garden."}, {"id": "gather", "num": "02", "title": "Gather", "year": "2026", "line": "Type a word and a swarm holds its shape.", "info": "Thousands of points find their place inside a word and hold it, until you move through them.", "how": "Type a word in the control panel. Move your cursor through the swarm to scatter it."}, {"id": "ascii", "num": "03", "title": "ASCII Cam", "year": "2026", "line": "Your camera, or any image, rebuilt from type.", "info": "Light is measured cell by cell and swapped for characters of matching weight, set in Terminal Mono.", "how": "Turn on your camera or load an image or video. Change the cell size, character set and contrast."}, {"id": "line-type", "num": "04", "title": "Line Type", "year": "2026", "line": "Letters drawn by a field of moving lines.", "info": "No letter is drawn. A field of horizontal lines swells wherever the word sits behind it.", "how": "Type a word, then change the number of lines, the swell and the speed."}, {"id": "field", "num": "05", "title": "Field", "year": "2026", "line": "A grid of marks that turns to follow you.", "info": "Every mark in the grid points at your cursor and grows as you get close. Click to send a ripple through it.", "how": "Move your cursor across the grid. Click to ripple. Change the spacing, reach and mark."}, {"id": "burst", "num": "06", "title": "Burst", "year": "2026", "line": "Click anywhere to throw light.", "info": "Sparks of light thrown from wherever you click, pulled down by gravity and leaving trails behind them.", "how": "Click or drag anywhere. Change the count, gravity and trail length."}, {"id": "mirror", "num": "07", "title": "Mirror", "year": "2026", "line": "Draw once, get it back in symmetry.", "info": "Every stroke you draw is repeated and reflected around the centre, like a kaleidoscope.", "how": "Draw anywhere. Change the number of segments and the brush, then export what you make."}, {"id": "sound", "num": "08", "title": "Sound", "year": "2026", "line": "A microphone or a track, drawn as rings.", "info": "Sound split into its frequencies and drawn as rings of light that breathe with the music.", "how": "Turn on the microphone or load an audio file, then change the sensitivity and number of rings."}, {"id": "orbit", "num": "09", "title": "Orbit", "year": "2026", "line": "Four numbers, one strange attractor.", "info": "A single point jumps millions of times by the same four-number rule, and the places it lands most glow brightest.", "how": "Change A, B, C and D or press Randomise. Turn drift on to let the shape breathe on its own."}, {"id": "drift", "num": "10", "title": "Drift", "year": "2026", "line": "Thousands of particles riding an invisible current.", "info": "Every particle follows a slowly changing flow field and leaves a trail of light behind it. Your cursor stirs a whirlpool into the current.", "how": "Move your cursor to stir the flow. Change the particle count, flow scale, speed and trail."}, {"id": "ribbon", "num": "11", "title": "Ribbon", "year": "2026", "line": "A twisting ribbon of light that follows you.", "info": "A ribbon made of strands of light that trails behind your cursor and twists as it moves. Leave it alone and it dances by itself.", "how": "Move your cursor and the ribbon follows. Change the strands, width, twist and how tightly it follows."}, {"id": "echo", "num": "12", "title": "Echo", "year": "2026", "line": "Type something and hear it repeat in light.", "info": "Your words keep sounding out from the centre as echoes that grow, turn and fade away.", "how": "Type in the control panel. Change how often it echoes, how fast echoes grow and spin, and whether they're outlined or solid."}]</script>
+<script src="../assets/site.js"></script>
+<script type="module" src="../assets/lab/lab.js"></script>
+</body></html>

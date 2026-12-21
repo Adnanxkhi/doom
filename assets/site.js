@@ -39,6 +39,36 @@
     document.fonts && document.fonts.ready.then(() => moveTo(active(), true));
   });
 
+  /* the light on the page takes a project's colours */
+  const light = el => window.doomLight && window.doomLight(el ? el.dataset.light.split(',') : null);
+
+  /* images develop out of a bitmap as they come into view */
+  if (!reduce && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      io.unobserve(e.target);
+      const im = e.target, go = () => { im.classList.add('in'); im.addEventListener('animationend', () => im.classList.remove('dev', 'in'), { once: true }); };
+      im.complete ? go() : (im.addEventListener('load', go, { once: true }), im.addEventListener('error', go, { once: true }));
+    }), { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('.media img').forEach(i => { i.classList.add('dev'); io.observe(i); });
+  }
+
+  /* a title travels to the next page */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href*="work/"],a.next'); if (!a || e.metaKey || e.ctrlKey || e.defaultPrevented) return;
+    const t = a.querySelector('.t'); if (!t) return;
+    const h = document.querySelector('.ph-head h1'); if (h) h.style.viewTransitionName = 'none';
+    document.querySelectorAll('[data-vt]').forEach(x => { x.style.viewTransitionName = ''; x.removeAttribute('data-vt'); });
+    t.style.viewTransitionName = 'title'; t.setAttribute('data-vt', '');
+  });
+
+  /* copy the address */
+  document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents(b.previousElementSibling); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected'; }
+    setTimeout(() => b.textContent = 'Copy', 1800);
+  }));
+
   /* list / grid */
   const idx = document.getElementById('index');
   const btns = document.querySelectorAll('[data-view]');
@@ -58,15 +88,24 @@
   const pv = document.getElementById('peek');
   if (pv && matchMedia('(hover:hover)').matches) {
     const im = pv.querySelector('img');
-    let x = 0, y = 0, cx = 0, cy = 0, on = false;
+    let x = 0, y = 0, cx = 0, cy = 0, on = false, want = '';
     document.querySelectorAll('#index .list a.row').forEach(r => {
-      r.addEventListener('pointerenter', () => { im.src = r.dataset.img; pv.classList.add('on'); on = true; });
-      r.addEventListener('pointerleave', () => { pv.classList.remove('on'); on = false; });
+      r.addEventListener('pointerenter', () => {
+        const src = r.dataset.img; want = src; on = true; light(r);
+        const n = new Image(); n.src = src;
+        (n.decode ? n.decode() : Promise.resolve()).catch(() => {}).then(() => {
+          if (want !== src || !on) return;
+          const ar = (n.naturalWidth || 1) / (n.naturalHeight || 1);
+          pv.style.setProperty('--pw', Math.min(480, Math.max(250, Math.sqrt(118000 * ar))) + 'px');
+          im.src = src; pv.classList.remove('in'); pv.offsetWidth; pv.classList.add('on', 'in');
+        });
+      });
+      r.addEventListener('pointerleave', () => { pv.classList.remove('on'); on = false; light(null); });
     });
     addEventListener('pointermove', e => { x = e.clientX; y = e.clientY; });
     const loop = () => {
       cx += (x - cx) * .18; cy += (y - cy) * .18;
-      if (on) { const h = pv.offsetHeight; pv.style.transform = `translate(${cx + 28}px,${Math.min(innerHeight - h - 16, Math.max(16, cy - h / 2))}px)`; }
+      if (on) { const h = pv.offsetHeight; const w = pv.offsetWidth; pv.style.transform = `translate(${cx + 36 + w > innerWidth - 12 ? cx - w - 28 : cx + 28}px,${Math.min(innerHeight - h - 16, Math.max(16, cy - h / 2))}px)`; }
       requestAnimationFrame(loop);
     };
     loop();
@@ -74,7 +113,7 @@
 
   /* grid view: draggable, endless canvas of cards */
   const gv = document.getElementById('gv');
-  if (gv) {
+  if (gv && matchMedia('(min-width:901px)').matches) {
     const plane = gv.querySelector('.plane');
     const orig = [...gv.querySelectorAll('.card')];
     const n = orig.length;
@@ -134,15 +173,23 @@
       ox = gv.clientWidth / 2 - CW / 2 - base[i].x + GX; oy = gv.clientHeight / 2 - CH / 2 - base[i].y + GY; kick();
     }));
     addEventListener('resize', kick);
+    cards.forEach(c => { c.addEventListener('pointerenter', () => { if (!drag) light(c); }); c.addEventListener('pointerleave', () => light(null)); });
   }
 
   if (idx) { let v = 'list'; try { v = localStorage.getItem('doom-view') || 'list'; } catch (e) {} setView(v); }
 
   /* export helper for the lab */
+  /* save a file. Inside Claude's preview a page has to ask Claude to do it. */
+  const viaClaude = window.claude?.use ? Promise.resolve(window.claude.use('downloads')).catch(() => null) : null;
+  window.doomSave = async (blob, filename) => {
+    const d = viaClaude && await Promise.race([viaClaude, new Promise(r => setTimeout(r, 2500, null))]);
+    if (d) try { return await d.save({ filename, data: blob }); } catch (e) { return; }
+    const u = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 3e4);
+  };
   window.doomExport = (canvas, name) => {
     const url = canvas.toDataURL('image/png');
-    const a = document.createElement('a'); a.href = url; a.download = name + '.png';
-    document.body.appendChild(a); a.click(); a.remove();
+    canvas.toBlob(b => b && window.doomSave(b, name + '.png'), 'image/png');
     let d = document.getElementById('saved');
     if (!d) {
       d = document.createElement('div'); d.id = 'saved'; d.className = 'saved';

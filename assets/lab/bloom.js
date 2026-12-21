@@ -1,4 +1,4 @@
-import { canvas2d, loop, pointer, reduce, INK } from './lab.js';
+import { canvas2d, loop, pointer, reduce, INK } from './core.js';
 
 const FS = `precision highp float;
 uniform vec2 R;uniform float T;uniform vec2 M;uniform float MA;
@@ -53,7 +53,7 @@ export default {
     { type: 'buttons', items: [['seed', 'New garden']] },
   ],
   mount(stage, p) {
-    const s = canvas2d();
+    const s = canvas2d(stage);
     const ptr = pointer(stage);
     const gc = document.createElement('canvas');
     const gl = gc.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });

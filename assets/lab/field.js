@@ -1,4 +1,4 @@
-import { canvas2d, loop, pointer, INK } from './lab.js';
+import { canvas2d, loop, pointer, INK } from './core.js';
 
 export default {
   controls: [
@@ -9,7 +9,7 @@ export default {
     INK,
   ],
   mount(stage, p) {
-    const s = canvas2d();
+    const s = canvas2d(stage);
     const ptr = pointer(stage);
     const ripples = [];
     stage.addEventListener('pointerdown', e => { const r = stage.getBoundingClientRect(); ripples.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: 0 }); });

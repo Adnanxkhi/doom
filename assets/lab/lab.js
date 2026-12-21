@@ -1,18 +1,5 @@
+import { REGISTRY } from './core.js';
 const META = JSON.parse(document.getElementById('labdata').textContent);
-const loaders = {
-  bloom: () => import('./bloom.js'),
-  gather: () => import('./gather.js'),
-  ascii: () => import('./ascii.js'),
-  'line-type': () => import('./line-type.js'),
-  field: () => import('./field.js'),
-  burst: () => import('./burst.js'),
-  mirror: () => import('./mirror.js'),
-  sound: () => import('./sound.js'),
-  orbit: () => import('./orbit.js'),
-  drift: () => import('./drift.js'),
-  ribbon: () => import('./ribbon.js'),
-  echo: () => import('./echo.js'),
-};
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), menu = $('menu'), info = $('info'), panel = $('panel');
@@ -38,73 +25,6 @@ addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 stage.addEventListener('pointerdown', () => close());
 menu.addEventListener('click', e => { if (e.target.closest('a')) close(); });
 
-/* a canvas that fills the stage. Experiments draw white on black into a
-   scene; present() lays it on the page, either plain or as light: a
-   white-hot core with warm and cool fringes and a soft bloom, like the ray
-   across the site. */
-export function canvas2d() {
-  const view = document.createElement('canvas');
-  const vctx = view.getContext('2d');
-  const scene = document.createElement('canvas');
-  const ctx = scene.getContext('2d', { willReadFrequently: false });
-  const warm = document.createElement('canvas'), cool = document.createElement('canvas');
-  const wctx = warm.getContext('2d'), cctx = cool.getContext('2d');
-  stage.appendChild(view);
-  const s = { cv: view, scene, ctx, w: 0, h: 0, dpr: 1, onresize: null };
-  const fit = () => {
-    const r = stage.getBoundingClientRect();
-    s.dpr = Math.min(devicePixelRatio || 1, 2);
-    s.w = r.width; s.h = r.height;
-    for (const c of [view, scene, warm, cool]) { c.width = Math.max(1, Math.round(r.width * s.dpr)); c.height = Math.max(1, Math.round(r.height * s.dpr)); }
-    ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
-    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, s.w, s.h);
-    s.onresize && s.onresize();
-  };
-  const tint = (c, g, col) => {
-    g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height);
-    g.drawImage(scene, 0, 0);
-    g.globalCompositeOperation = 'multiply'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height);
-  };
-  s.present = mode => {
-    const W = view.width, H = view.height, o = 1.4 * s.dpr;
-    vctx.setTransform(1, 0, 0, 1, 0, 0);
-    vctx.globalCompositeOperation = 'source-over'; vctx.globalAlpha = 1; vctx.filter = 'none';
-    vctx.fillStyle = '#0D0D0F'; vctx.fillRect(0, 0, W, H);
-    vctx.globalCompositeOperation = 'lighter';
-    if (mode === 'light') {
-      vctx.filter = `blur(${12 * s.dpr}px)`; vctx.globalAlpha = .55; vctx.drawImage(scene, 0, 0);
-      vctx.filter = `blur(${3 * s.dpr}px)`; vctx.globalAlpha = .5; vctx.drawImage(scene, 0, 0);
-      vctx.filter = 'none';
-      tint(warm, wctx, '#ff8a55'); vctx.globalAlpha = .95; vctx.drawImage(warm, 0, -o);
-      tint(cool, cctx, '#5f78ff'); vctx.drawImage(cool, 0, o);
-      vctx.globalAlpha = 1;
-    }
-    vctx.drawImage(scene, 0, 0);
-    vctx.globalCompositeOperation = 'source-over';
-  };
-  s.ro = new ResizeObserver(fit); s.ro.observe(stage); fit();
-  return s;
-}
-export const INK = { type: 'chips', id: 'ink', label: 'Ink', options: [['light', 'Light'], ['white', 'White']] };
-export const SPEC = ['#ff9a6b', '#ffe39a', '#9cf2d2', '#7fb4ff', '#a98bff'];
-export const spec = t => `hsl(${(t * 280 + 10) % 360},90%,72%)`;
-export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const pointer = el => {
-  const p = { x: -9999, y: -9999, down: false, inside: false };
-  const at = e => { const r = el.getBoundingClientRect(); p.x = e.clientX - r.left; p.y = e.clientY - r.top; };
-  el.addEventListener('pointermove', e => { at(e); p.inside = true; });
-  el.addEventListener('pointerdown', e => { at(e); p.down = true; p.inside = true; });
-  addEventListener('pointerup', () => p.down = false);
-  el.addEventListener('pointerleave', () => { p.inside = false; p.x = p.y = -9999; });
-  return p;
-};
-export function loop(fn) {
-  let id, on = true;
-  const f = t => { if (!on) return; fn(t); id = requestAnimationFrame(f); };
-  id = requestAnimationFrame(f);
-  return () => { on = false; cancelAnimationFrame(id); };
-}
-
 /* control panel built from each experiment's list */
 function buildPanel(ex, params) {
   panel.innerHTML = '';
@@ -116,22 +36,25 @@ function buildPanel(ex, params) {
       params[c.id] = c.value;
       f.innerHTML = `<label class="lbl m" for="${fid}"><span>${esc(c.label)}</span><span class="dim"></span></label><input type="range" id="${fid}" min="${c.min}" max="${c.max}" step="${c.step}" value="${c.value}">`;
       const inp = f.querySelector('input'), out = f.querySelector('.dim');
-      const show = () => out.textContent = (+inp.value).toFixed(c.step < 1 ? (c.step < .1 ? 2 : 1) : 0);
+      const show = () => { out.textContent = (+inp.value).toFixed(c.step < 1 ? (c.step < .1 ? 2 : 1) : 0); inp.style.setProperty('--v', (inp.value - c.min) / (c.max - c.min)); };
       show(); inp.addEventListener('input', () => { show(); set(c.id, +inp.value); });
     } else if (c.type === 'text') {
       params[c.id] = c.value;
-      f.innerHTML = `<label class="lbl m" for="${fid}">${esc(c.label)}</label><input type="text" id="${fid}" maxlength="${c.max || 24}" autocomplete="off" spellcheck="false">`;
+      f.innerHTML = `<label class="lbl m" for="${fid}">${esc(c.label)}</label><input type="text" id="${fid}" maxlength="${c.max || 24}" autocomplete="off" spellcheck="false" dir="auto">`;
       const inp = f.querySelector('input'); inp.value = c.value;
       inp.addEventListener('input', () => set(c.id, inp.value));
     } else if (c.type === 'chips') {
       params[c.id] = c.options[0][0];
-      f.innerHTML = `<span class="lbl m">${esc(c.label)}</span><div class="chips" role="group" aria-label="${esc(c.label)}">` +
+      f.innerHTML = `<span class="lbl m">${esc(c.label)}</span><div class="chips" role="group" data-g="${c.id}" aria-label="${esc(c.label)}">` +
         c.options.map(([v, t], i) => `<button type="button" data-v="${v}" aria-pressed="${!i}"${i ? '' : ' class="on"'}>${esc(t)}</button>`).join('') + '</div>';
       f.querySelector('.chips').addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b) return;
         f.querySelectorAll('button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
         set(c.id, b.dataset.v);
       });
+    } else if (c.type === 'words') {
+      f.innerHTML = `<span class="lbl m">${esc(c.label)}</span><div class="chips words">` + c.items.map(([w, m]) => `<button type="button" lang="ps" dir="rtl" data-w="${esc(w)}" title="${esc(m)}">${esc(w)}<small lang="en" dir="ltr">${esc(m)}</small></button>`).join('') + '</div>';
+      f.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const i = $('c-' + c.for); i.value = b.dataset.w; i.dispatchEvent(new Event('input')); });
     } else if (c.type === 'file') {
       f.innerHTML = `<label class="lbl m" for="${fid}">${esc(c.label)}</label><input type="file" id="${fid}" accept="${c.accept}">`;
       f.querySelector('input').addEventListener('change', e => e.target.files[0] && current?.inst?.file?.(c.id, e.target.files[0]));
@@ -152,17 +75,18 @@ async function show(id) {
   stage.innerHTML = '';
   stage.setAttribute('aria-label', meta.title + ': ' + meta.info);
   menu.querySelectorAll('a').forEach(a => a.classList.toggle('on', a.dataset.id === meta.id));
-  $('infoBtn').querySelector('.nm').textContent = `${meta.title}, ${meta.year}`;
-  info.querySelector('h2').textContent = meta.title;
+  $('infoBtn').querySelector('.nm').textContent = `${meta.title}, ${meta.year} · `;
+  info.querySelector('h2').innerHTML = esc(meta.title) + (meta.ps ? ` <span lang="ps" dir="rtl">${esc(meta.ps)}</span>` : '');
   info.querySelector('.i1').textContent = meta.info;
   info.querySelector('.i2').textContent = meta.how;
   document.title = `${meta.title} — Lab — Doom`;
-  const mod = (await loaders[meta.id]()).default;
+  const mod = (await REGISTRY[meta.id]()).default;
   if (my !== token) return;
   const params = {};
   const ex = { ...mod, how: meta.how };
   buildPanel(ex, params);
-  current = { meta, inst: mod.mount(stage, params) };
+  const host = document.createElement('div'); host.className = 'host'; stage.appendChild(host);
+  current = { meta, ex, params, inst: mod.mount(host, params) };
 }
 
 $('exportBtn').addEventListener('click', () => {
@@ -173,7 +97,60 @@ $('exportBtn').addEventListener('click', () => {
 const route = () => {
   const id = location.hash.slice(1);
   if (META.some(m => m.id === id)) show(id);
-  else { const pick = META[Math.floor(Math.random() * META.length)].id; history.replaceState(null, '', '#' + pick); show(pick); }
+  else { const first = ['drape', 'strum', 'moth'], pick = first[Math.floor(Math.random() * first.length)]; history.replaceState(null, '', '#' + pick); show(pick); }
 };
+/* step, shuffle, hide, record */
+const ORDER = [...menu.querySelectorAll('a')].map(a => a.dataset.id);
+const go = d => { const i = ORDER.indexOf(current?.meta.id); location.hash = ORDER[(i + d + ORDER.length) % ORDER.length]; };
+$('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
+const SKIP = new Set(['ink', 'sound', 'drone', 'tool', 'rip', 'reflect', 'drift', 'cell', 'density', 'gain', 'smooth', 'words', 'build', 'count', 'spacing', 'speed', 'cut', 'marks']);
+const shuffle = () => {
+  if (!current) return;
+  for (const c of current.ex.controls || []) {
+    if (SKIP.has(c.id)) continue;
+    const el = document.getElementById('c-' + c.id);
+    if (c.type === 'range' && el) {
+      const span = c.max - c.min, v = c.value + (Math.random() + Math.random() - 1) * span * .55;
+      el.value = Math.min(c.max, Math.max(c.min, v)); el.dispatchEvent(new Event('input'));
+    } else if (c.type === 'chips') { const b = panel.querySelectorAll(`[data-g="${c.id}"] button`); b[Math.floor(Math.random() * b.length)]?.click(); }
+  }
+  for (const a of ['random', 'seed', 'swap']) if (panel.querySelector(`[data-a=${a}]`)) current.inst?.action?.(a);
+};
+$('shuffle').onclick = shuffle;
+const bare = v => { document.body.classList.toggle('bare', v); if (v) close(); };
+addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'range') return;
+  if (e.target.type === 'range' && /Arrow/.test(e.key)) return;
+  if (e.key === 'ArrowRight') go(1);
+  if (e.key === 'ArrowLeft') go(-1);
+  if (e.key === '0') shuffle();
+  if (e.key === '\\' || e.key === 'Tab' && document.body.classList.contains('bare')) bare(!document.body.classList.contains('bare'));
+  if (e.key === 'Escape') bare(false);
+});
+$('hideBtn').onclick = () => bare(true);
+stage.addEventListener('dblclick', () => { if (document.body.classList.contains('bare')) bare(false); });
+
+/* eight seconds of whatever is on the stage, with its sound if it has any */
+const rec = $('recBtn');
+const type = window.MediaRecorder && ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+if (!type || !HTMLCanvasElement.prototype.captureStream) rec.remove();
+else rec.onclick = () => {
+  if (rec._r) return rec._r.stop();
+  const cv = stage.querySelector('canvas'); if (!cv) return;
+  const st = cv.captureStream(60), au = current.inst?.audio?.();
+  let tap; if (au) { tap = au.ac.createMediaStreamDestination(); au.node.connect(tap); tap.stream.getAudioTracks().forEach(t => st.addTrack(t)); }
+  const r = rec._r = new MediaRecorder(st, { mimeType: type, videoBitsPerSecond: 14e6 }), bits = [], name = 'doom-' + current.meta.id;
+  r.ondataavailable = e => e.data.size && bits.push(e.data);
+  const t0 = performance.now(), iv = setInterval(() => { const l = 8 - (performance.now() - t0) / 1000; rec.querySelector('b').textContent = l > 0 ? `Stop ${Math.ceil(l)}` : 'Saving'; if (l <= 0 && r.state === 'recording') r.stop(); }, 100);
+  r.onstop = () => {
+    clearInterval(iv); rec._r = null; rec.classList.remove('rec'); rec.querySelector('b').textContent = 'Record';
+    if (tap) try { au.node.disconnect(tap); } catch (e) {}
+    window.doomSave(new Blob(bits, { type: type.split(';')[0] }), name + (type.includes('mp4') ? '.mp4' : '.webm'));
+  };
+  rec.classList.add('rec'); r.start(250);
+};
+addEventListener('hashchange', () => rec._r?.stop());
+if (/^#(orbit|attan)$/.test(location.hash)) history.replaceState(null, '', '#moth');
+
 addEventListener('hashchange', route);
 route();

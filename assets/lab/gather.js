@@ -1,8 +1,9 @@
-import { canvas2d, pointer, loop, reduce, INK } from './lab.js';
+import { canvas2d, pointer, loop, reduce, INK, FACE, PASHTO, WORDS, fontsReady } from './core.js';
 
 export default {
   controls: [
     { type: 'text', id: 'word', label: 'Word', value: 'DOOM', max: 14 },
+    PASHTO,
     { type: 'range', id: 'density', label: 'Density', min: 3, max: 12, step: 1, value: 6 },
     { type: 'range', id: 'pull', label: 'Pull', min: 0.01, max: 0.2, step: 0.01, value: 0.06 },
     { type: 'range', id: 'reach', label: 'Scatter reach', min: 20, max: 260, step: 1, value: 110 },
@@ -10,20 +11,22 @@ export default {
     INK,
   ],
   mount(stage, p) {
-    const s = canvas2d();
+    const s = canvas2d(stage);
     const ptr = pointer(stage);
     let pts = [];
+    /* until you type, the swarm moves between English and Pashto */
+    let own = false, turn = 0; const say = [p.word, WORDS[0][0], WORDS[1][0], WORDS[2][0], WORDS[6][0]];
     const targets = () => {
       const { w, h } = s;
       const off = document.createElement('canvas');
       off.width = Math.max(1, Math.floor(w)); off.height = Math.max(1, Math.floor(h));
       const g = off.getContext('2d');
-      const word = (p.word || ' ').trim() || ' ';
+      const word = ((own ? p.word : say[turn]) || ' ').trim() || ' ';
       let fs = h * .55;
-      g.font = `500 ${fs}px "Instrument Sans", sans-serif`;
+      g.font = `500 ${fs}px ${FACE}`;
       const tw = g.measureText(word).width;
       if (tw > w * .86) fs *= (w * .86) / tw;
-      g.font = `500 ${fs}px "Instrument Sans", sans-serif`;
+      g.font = `500 ${fs}px ${FACE}`;
       g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
       g.fillText(word, w / 2, h / 2);
       const d = g.getImageData(0, 0, off.width, off.height).data, step = p.density, out = [];
@@ -39,8 +42,9 @@ export default {
       });
     };
     s.onresize = rebuild;
-    document.fonts.load('500 100px "Instrument Sans"').then(rebuild);
+    fontsReady().then(rebuild);
     rebuild();
+    const timer = reduce ? 0 : setInterval(() => { if (!own && !document.hidden) { turn = (turn + 1) % say.length; rebuild(); } }, 5200);
     const stop = loop(() => {
       const { ctx, w, h } = s;
       ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(0, 0, w, h);
@@ -56,8 +60,8 @@ export default {
       s.present(p.ink);
     });
     return {
-      set(id) { if (id === 'word' || id === 'density') rebuild(); },
-      destroy() { stop(); s.ro.disconnect(); }
+      set(id) { if (id === 'word') own = true; if (id === 'word' || id === 'density') rebuild(); },
+      destroy() { stop(); clearInterval(timer); s.ro.disconnect(); }
     };
   }
 };

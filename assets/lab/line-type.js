@@ -1,15 +1,16 @@
-import { canvas2d, loop, pointer, reduce, INK } from './lab.js';
+import { canvas2d, loop, pointer, reduce, INK, FACE, PASHTO, fontsReady } from './core.js';
 
 export default {
   controls: [
     { type: 'text', id: 'word', label: 'Word', value: 'Doom', max: 14 },
+    PASHTO,
     { type: 'range', id: 'lines', label: 'Lines', min: 20, max: 160, step: 1, value: 70 },
     { type: 'range', id: 'amp', label: 'Swell', min: 4, max: 60, step: 1, value: 22 },
     { type: 'range', id: 'speed', label: 'Speed', min: 0, max: 3, step: 0.05, value: 1 },
     INK,
   ],
   mount(stage, p) {
-    const s = canvas2d();
+    const s = canvas2d(stage);
     const ptr = pointer(stage);
     const K = 3;
     let mask = null, mw = 0, mh = 0;
@@ -19,10 +20,10 @@ export default {
       const g = off.getContext('2d');
       const word = (p.word || '').trim() || ' ';
       let fs = mh * .62;
-      g.font = `500 ${fs}px "Instrument Sans", sans-serif`;
+      g.font = `500 ${fs}px ${FACE}`;
       const tw = g.measureText(word).width;
       if (tw > mw * .88) fs *= mw * .88 / tw;
-      g.font = `500 ${fs}px "Instrument Sans", sans-serif`;
+      g.font = `500 ${fs}px ${FACE}`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.filter = 'blur(2px)'; g.fillStyle = '#fff'; g.fillText(word, mw / 2, mh / 2);
       const d = g.getImageData(0, 0, mw, mh).data;
@@ -30,7 +31,7 @@ export default {
       for (let i = 0; i < mask.length; i++) mask[i] = d[i * 4 + 3] / 255;
     };
     s.onresize = build;
-    document.fonts.load('500 100px "Instrument Sans"').then(build);
+    fontsReady().then(build);
     build();
     let t = 0;
     const stop = loop(() => {

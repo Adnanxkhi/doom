@@ -1,4 +1,4 @@
-import { canvas2d, loop, pointer, INK } from './lab.js';
+import { canvas2d, loop, pointer, INK } from './core.js';
 
 export default {
   controls: [
@@ -9,7 +9,7 @@ export default {
     INK,
   ],
   mount(stage, p) {
-    const s = canvas2d();
+    const s = canvas2d(stage);
     const ptr = pointer(stage);
     let parts = [], t = 0;
     const spawn = () => ({ x: Math.random() * s.w, y: Math.random() * s.h, life: 60 + Math.random() * 240 });

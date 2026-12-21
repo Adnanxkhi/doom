@@ -1,8 +1,9 @@
-import { canvas2d, loop, reduce, INK } from './lab.js';
+import { canvas2d, loop, reduce, INK, FACE, PASHTO, fontsReady } from './core.js';
 
 export default {
   controls: [
     { type: 'text', id: 'word', label: 'Text', value: 'doom.cool', max: 20 },
+    PASHTO,
     { type: 'range', id: 'rate', label: 'Echoes per second', min: 0.5, max: 12, step: 0.5, value: 4 },
     { type: 'range', id: 'grow', label: 'Grow', min: 0.002, max: 0.04, step: 0.001, value: 0.012 },
     { type: 'range', id: 'spin', label: 'Spin', min: -0.02, max: 0.02, step: 0.001, value: 0.004 },
@@ -10,9 +11,10 @@ export default {
     INK,
   ],
   mount(stage, p) {
-    const s = canvas2d();
+    const s = canvas2d(stage);
+    fontsReady();
     let echoes = [], last = 0;
-    const font = sz => `500 ${sz}px "Instrument Sans", sans-serif`;
+    const font = sz => `500 ${sz}px ${FACE}`;
     const stop = loop(now => {
       const { ctx, w, h } = s, word = (p.word || ' ').trim() || ' ';
       ctx.font = font(100);

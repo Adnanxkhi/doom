@@ -171,4 +171,4 @@ async function start() {
       if (!still && raw < 200 && n > 20) { slow += raw; if (++seen === 40) { if (slow / 40 > 24) { if (!haze.lite) { haze.lite = true; res(); } else if (scale > .72) { scale = Math.max(.7, scale * .85); aim.x = aim.y = 0; res(); } } slow = seen = 0; } } }; renderer.setAnimationLoop(frame); }
   $('msg').classList.add('gone');
 }
-start().catch(e => { console.error(e); $('msg').textContent = 'The 3D rack could not start in this browser.'; });
+start().catch(e => { console.error(e); document.body.classList.add('flat'); $('msg').classList.remove('gone'); $('msg').textContent = 'Your browser can’t show the 3D rack, so here is a still.'; });

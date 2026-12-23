@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rack — Doom</title>
+<meta name="claude:search" content="The Rack on doom.cool: Adnan Khan's shirt designs on a 3D clothes rail, browsed sideways like a real one, with his packaging on a table below. A Divid shoebox opens on a coming soon note; a matchbox, pizza box, handheld console, suitcase and more open too, with links to each project.">
+<meta name="description" content="Flip through eight of Adnan Khan's shirt designs on a 3D clothes rack, and open the packaging and products on the table beneath it.">
+<link rel="canonical" href="https://doom.cool/rack/">
+<meta name="theme-color" content="#0D0D0F">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Doom">
+<meta property="og:title" content="Rack — Doom">
+<meta property="og:description" content="Flip through eight of Adnan Khan's shirt designs on a 3D clothes rack, and open the packaging and products on the table beneath it.">
+<meta property="og:url" content="https://doom.cool/rack/">
+<meta property="og:image" content="https://doom.cool/img/rack/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/assets/fonts/instrument-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/assets/rack/rack.js">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/rack/rack.css">
+</head>
+<body class="rackp">
+<header class="top"><div class="wrap">
+<a class="m" href="/index.html">Doom / Adnan Khan</a>
+<nav class="glass m" aria-label="Main" data-glide><a href="/index.html#work">Work</a><a href="/rack/index.html" class=on aria-current=page>Rack</a><a href="/lab/index.html">Lab</a><a href="/about.html">About</a></nav>
+<a class="m cta glass" href="mailto:ak1104196@hotmail.com">Get in touch <span aria-hidden="true">↗</span></a>
+</div></header>
+<main>
+<h1 class="sr">Rack</h1>
+<canvas id="c" tabindex="0" role="img" aria-label="A clothes rack holding eight of Adnan Khan's shirt designs, with his packaging and product designs on a table beneath it. Left and right arrow keys go through the shirts, Enter flips the one at the front."></canvas>
+<div class="scrim"></div>
+<p class="tip" id="tip">Slide through the rack. Tap a shirt to flip it, or open anything on the table.</p>
+<div class="info"><div aria-live="polite"><h2 id="t">Mission CTRL</h2><p id="d">Football jersey for a music event in Lahore</p></div><a id="proj" href="/work/mission-ctrl.html">See the project <span aria-hidden="true">↗</span></a></div>
+<div class="ctl"><div class="pair sides" role="group" aria-label="Side of the shirt"><button class="side" id="f" aria-pressed="true">Front</button><button class="side" id="b" aria-pressed="false">Back</button></div><button id="close">Back to the rack</button>
+<div class="pair"><button class="arrow" id="prev" aria-label="Previous shirt"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M21 6H1M6 1 1 6l5 5"/></svg></button><button class="arrow" id="next" aria-label="Next shirt"><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 6h20M16 1l5 5-5 5"/></svg></button></div></div>
+<div id="list" role="group" aria-label="Things on the table"></div>
+<div id="label" aria-hidden="true"></div>
+<div id="msg" role="status">Hanging the shirts</div>
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center;text-align:center">The rack needs JavaScript. The projects are all on the home page.</p></noscript>
+</main>
+<script src="/assets/site.js"></script>
+<script type="module" src="/assets/rack/rack.js"></script>
+</body></html>

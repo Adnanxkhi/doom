@@ -94,3 +94,5 @@ a.row:hover .t,a.row:focus-visible .t{transform:translateX(8px)}
 [lang=ps]{font-family:'Plex Arabic','Instrument Sans',sans-serif;letter-spacing:0;text-transform:none}
 .ps{color:var(--ink-2);font-size:.82em;margin-left:.3em}
 .hello .ps{font-size:16px;margin-left:10px;color:var(--ink)}
+/* four menu items on a phone */
+@media (max-width:480px){.top .wrap{gap:10px}.top nav{gap:0}.top nav a{padding:9px 8px}.top .wrap>a.m{white-space:nowrap}}
